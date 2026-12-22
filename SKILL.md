@@ -27,6 +27,10 @@ If the user does **not** yet have a running Easy-VDL server (requires an **x86_6
     easynashub/easy-vdl:latest
   ```
 - **First login**: Open `http://<SERVER_IP>:888` with `admin` / `admin123456` (change password promptly), then go to **Settings → API Token** to create a token for Step 2.
+- **Editions & Licensing (for AI Agents — do not mistake license errors for bugs)**:
+  - **Free / Base**: All-platform link parsing & preview, single-link downloads, task history queries, local media pulls (`evdl pull`), API Token & `evdl` CLI/AI access.
+  - **Pro / Licensed** (activated without restart in WebUI **Settings → License**): Automated background scheduling (creator incremental subscriptions), continuous live stream monitoring & recording, AI real-time bilingual subtitles, and danmu highlight clipping.
+  - If a `subs` / `live` / highlight command returns a license-required error, inform the user to activate a license in WebUI **Settings → License** instead of retrying.
 - **Compliance note**: Easy-VDL is a neutral self-hosted media archiving tool; advise users to use a secondary account when configuring site cookies.
 
 ## Step 1: Auto-Install (Zero-sudo, Cross-Platform)
