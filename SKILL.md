@@ -7,6 +7,28 @@ description: Auto-install and use the evdl CLI to control a self-hosted Easy-VDL
 
 Use the `evdl` command-line tool whenever the user asks to parse, download, inspect, or manage videos, subscriptions, or live recordings on their Easy-VDL NAS instance.
 
+## Step 0: Deploy Easy-VDL Server (If Not Installed Yet)
+If the user does **not** yet have a running Easy-VDL server (requires an **x86_64 / amd64** Docker host such as Synology, QNAP, Unraid, TrueNAS, or Linux), guide them or deploy the official image `easynashub/easy-vdl:latest` in **Bridge mode** (never `network_mode: host`, to avoid port `80` / `5432` conflicts):
+
+- **Docs & `docker-compose.yml`**: https://github.com/wlaosj/easy-vdl-docker
+- **Docker Hub**: https://hub.docker.com/r/easynashub/easy-vdl
+- **Quick `docker run` (Intel/AMD iGPU; omit `--device=/dev/dri:/dev/dri` on CPU-only hosts)**:
+  ```bash
+  docker run -d --name easy-vdl -p 888:80 -p 8001:8001 \
+    --memory=4g --shm-size=1g \
+    --device=/dev/dri:/dev/dri \
+    --cap-add PERFMON \
+    -v $(pwd)/downloads:/app/downloads \
+    -v $(pwd)/logs:/app/logs \
+    -v $(pwd)/database:/app/database \
+    -e EASY_VDL_PORT=80 -e PUID=1000 -e PGID=100 -e TZ=Asia/Shanghai \
+    -e EASY_VDL_ADMIN_USERNAME=admin -e EASY_VDL_ADMIN_PASSWORD=admin123456 \
+    --restart unless-stopped \
+    easynashub/easy-vdl:latest
+  ```
+- **First login**: Open `http://<SERVER_IP>:888` with `admin` / `admin123456` (change password promptly), then go to **Settings → API Token** to create a token for Step 2.
+- **Compliance note**: Easy-VDL is a neutral self-hosted media archiving tool; advise users to use a secondary account when configuring site cookies.
+
 ## Step 1: Auto-Install (Zero-sudo, Cross-Platform)
 Before running `evdl`, check whether it is installed (`command -v evdl || test -x "$HOME/.local/bin/evdl"`). If missing, install it automatically without `sudo`:
 
