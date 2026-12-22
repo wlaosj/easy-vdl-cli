@@ -1,0 +1,110 @@
+---
+name: easy-vdl-cli
+description: Auto-install and use the evdl CLI to control a self-hosted Easy-VDL media server: parse/download short videos, inspect download tasks, pull completed media locally, check creator subscriptions, and view live stream monitoring status.
+---
+
+# Easy-VDL CLI (`evdl`) Skill
+
+Use the `evdl` command-line tool whenever the user asks to parse, download, inspect, or manage videos, subscriptions, or live recordings on their Easy-VDL NAS instance.
+
+## Step 1: Auto-Install (Zero-sudo, Cross-Platform)
+Before running `evdl`, check whether it is installed (`command -v evdl || test -x "$HOME/.local/bin/evdl"`). If missing, install it automatically without `sudo`:
+
+- **macOS / Linux**:
+  ```bash
+  curl -fsSL https://easy.921217.xyz/downloads/easy_vdl/cli/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+  ```
+- **Windows (PowerShell)**:
+  ```powershell
+  irm https://easy.921217.xyz/downloads/easy_vdl/cli/install.ps1 | iex
+  ```
+
+## Step 2: Bind / Authenticate (One-Time Setup)
+- **Preferred (API Token from Easy-VDL WebUI → Settings → API Token)**:
+  ```bash
+  evdl login --server http://<NAS_IP>:5858 --token <API_TOKEN>
+  ```
+- **Alternative (Username + Password — automatically mints a dedicated revocable device API Token without storing the password)**:
+  ```bash
+  evdl login --server http://<NAS_IP>:5858 --user <USERNAME>
+  ```
+- **Non-interactive / Sandbox override**:
+  `EVDL_SERVER=http://<NAS_IP>:5858 EVDL_TOKEN=<API_TOKEN> evdl status --json`
+
+## Step 3: Core Commands (Always pass `--json` for structured parsing)
+1. **Verify connection, identity & system health**:
+   ```bash
+   evdl whoami --json
+   evdl status --json
+   ```
+2. **Parse media metadata without downloading**:
+   ```bash
+   evdl parse "<URL>" --json
+   ```
+3. **Download media from any platform (accepts raw share text or URL; `--pull` waits and downloads locally)**:
+   ```bash
+   evdl download "<URL_OR_SHARE_TEXT>" --watch --json
+   evdl download "<URL_OR_SHARE_TEXT>" --pull --out ./downloads --json
+   ```
+4. **Query history & pull any completed media (video/audio/gallery ZIP) locally (supports 8-char short ID)**:
+   ```bash
+   evdl tasks --limit 20 --status completed --json
+   evdl tasks --search "<keyword>" --json
+   evdl pull <task_id_or_short_id> --out ./downloads --json
+   evdl tasks cancel <task_id> --json
+   evdl tasks retry <task_id> --json
+   ```
+5. **Creator video subscriptions (all support 8-char short ID or nickname)**:
+   ```bash
+   evdl subs list [--platform x] [--type user|favorite] --search "<name>" --json
+   evdl subs add "<PROFILE_URL>" [--type user|favorite] --auto --interval 28800 --json
+   evdl subs config <id_or_name> [--auto=true] [--interval 28800] [--quality best] [--nfo=true] [--status active|paused] --json
+   evdl subs delete <id_or_name> --json
+   evdl subs check <id_or_name> --json
+   evdl subs sync <id_or_name> --json
+   evdl subs batch-download <id_or_name> [--count 20 | --all | --days 30] [--media-type all|video|image] [--concurrency 1] [--watch] --json
+   evdl subs batch-status [id_or_name] --json
+   evdl subs batch-cancel <id_or_name> --json
+   evdl subs retry <id_or_name> [--concurrency 1] --json
+   evdl subs videos <id_or_name> --status downloaded --limit 20 --json
+   evdl subs download [sub_id_or_name] <video_id_or_short_id> --json
+   evdl subs pull <sub_id_or_name> <video_id_or_short_id> --out ./downloads --json
+   ```
+   - X/Twitter subscription auto-routing: `https://x.com/<handle>` defaults to `--type user` (creator media videos & GIFs); `https://x.com/<handle>/likes` auto-routes to `--type favorite` (likes). Use `--type` to override explicitly.
+6. **Live stream monitoring, settings & recordings (all support 8-char short ID or anchor name)**:
+   ```bash
+   evdl live status --online --json
+   evdl live list --platform douyin --json
+   evdl live add "<ROOM_URL>" --auto-record --danmu --retention-days 7 --mp4 --date-folder --json
+   evdl live config <id_or_name> [--danmu=true] [--danmu-export=true] [--retention-days 7] [--auto-record=true] [--mp4=true] [--split=true --split-duration 3600] [--date-folder=true] [--notify=true] [--quality 原画] --json
+   evdl live delete <id_or_name> --json
+   evdl live start <id_or_name> --json
+   evdl live stop <id_or_name> --json
+   evdl live records --limit 20 --json
+   evdl live records delete <record_id_or_short_id> [--delete-file] --json
+   evdl live pull <record_id_or_short_id> [--danmu | --srt | --ass | --xml | --companions | --list-files] --out ./downloads --json
+   ```
+7. **Server-side video frame snapshots (zero full-video download — ideal for AI visual analysis)**:
+   ```bash
+   evdl snapshot <task_or_live_short_id> --count 6 --grid --out ./snaps --json
+   evdl snapshot <task_or_live_short_id> --at 00:01:20 --out ./snaps --json
+   evdl snapshot <task_or_live_short_id> --count 4 --out ./snaps --json
+   evdl stream-url <task_or_live_short_id> --quality 720p --json
+   ```
+8. **Self-discovery & CLI upgrade**:
+   ```bash
+   evdl --help                     # Top-level overview
+   evdl subs --help                # Full video subscription subcommand guide
+   evdl live --help                # Full live monitoring & recording guide
+   evdl tasks --help               # Full download center subcommand guide
+   evdl <cmd> <subcmd> --help      # Exact flags for any subcommand
+   evdl skill                      # Print this embedded AI manual directly from the binary
+   evdl upgrade --check --json
+   evdl upgrade --json
+   ```
+
+## Step 4: Version Update Notice Policy (Important for AI Agents)
+- `evdl` checks for updates at most once every 24 hours and **never** auto-upgrades silently.
+- When a newer version is available, `evdl` prints a single notice line to `stderr` (leaving `stdout` JSON completely clean) and includes `cli_update` in `evdl status --json`.
+- **Agent Rule**: Whenever you see a newer `evdl` version notice in `stderr` or `cli_update`, briefly notify the user at the end of your reply and ask if they would like you to run `evdl upgrade`. Never run `evdl upgrade` silently without user confirmation.
