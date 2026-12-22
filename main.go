@@ -14,7 +14,7 @@ import (
 var embeddedSkillMD string
 
 var (
-	cliVersion = "0.1.0"
+	cliVersion = "0.2.9"
 	cliCommit  = "dev"
 )
 

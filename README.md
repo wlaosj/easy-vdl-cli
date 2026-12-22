@@ -27,9 +27,9 @@ irm https://easy.921217.xyz/downloads/easy_vdl/cli/install.ps1 | iex
 ### 从源码编译
 
 ```bash
-go build -o evdl .
+go build -ldflags="-X main.cliVersion=0.2.9" -o evdl .
 # 或交叉编译 5 端（macOS arm64/amd64、Linux amd64/arm64、Windows amd64）
-./build_cli.sh
+./build_cli.sh 0.2.9
 ```
 
 ---

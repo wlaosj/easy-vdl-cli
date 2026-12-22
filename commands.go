@@ -23,7 +23,7 @@ import (
 
 func cmdLogin(opts GlobalOptions, args []string) error {
 	fs := flag.NewFlagSet("login", flag.ContinueOnError)
-	server := fs.String("server", opts.Server, "Easy-VDL 服务地址，例如 http://192.168.31.99:5858")
+	server := fs.String("server", opts.Server, "Easy-VDL 服务地址，例如 http://192.168.1.100:888")
 	token := fs.String("token", opts.Token, "API Token 或 JWT（提供后直接绑定，无需账号密码）")
 	user := fs.String("user", "", "管理员/用户账号（用于密码登录并自动签发设备 API Token）")
 	password := fs.String("password", "", "登录密码（建议省略以交互密文输入）")
@@ -46,7 +46,7 @@ func cmdLogin(opts GlobalOptions, args []string) error {
 		srv = normalizeServerURL(os.Getenv("EVDL_SERVER"))
 	}
 	if srv == "" {
-		val, err := promptLine("Easy-VDL 服务地址 (如 http://192.168.31.99:5858): ")
+		val, err := promptLine("Easy-VDL 服务地址 (如 http://192.168.1.100:888): ")
 		if err != nil {
 			return err
 		}

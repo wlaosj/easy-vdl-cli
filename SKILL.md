@@ -8,11 +8,11 @@ description: Auto-install and use the evdl CLI to control a self-hosted Easy-VDL
 Use the `evdl` command-line tool whenever the user asks to parse, download, inspect, or manage videos, subscriptions, or live recordings on their Easy-VDL NAS instance.
 
 ## Step 0: Deploy Easy-VDL Server (If Not Installed Yet)
-If the user does **not** yet have a running Easy-VDL server (requires an **x86_64 / amd64** Docker host such as Synology, QNAP, Unraid, TrueNAS, or Linux), guide them or deploy the official image `easynashub/easy-vdl:latest` in **Bridge mode** (never `network_mode: host`, to avoid port `80` / `5432` conflicts):
+If the user does **not** yet have a running Easy-VDL server (requires an **x86_64 / amd64** Docker host such as Synology, QNAP, Unraid, TrueNAS, or Linux), guide them or deploy the official image `easynashub/easy-vdl:latest` in **Bridge mode** (never `network_mode: host`, to avoid port `80` / `5432` conflicts; if you change `EASY_VDL_PORT`, keep the container port mapping identical, e.g. `-p 5858:5858 -e EASY_VDL_PORT=5858`):
 
 - **Docs & `docker-compose.yml`**: https://github.com/wlaosj/easy-vdl-docker
 - **Docker Hub**: https://hub.docker.com/r/easynashub/easy-vdl
-- **Quick `docker run` (Intel/AMD iGPU; omit `--device=/dev/dri:/dev/dri` on CPU-only hosts)**:
+- **Intel / AMD iGPU (`docker run`; omit `--device=/dev/dri:/dev/dri` on CPU-only hosts)**:
   ```bash
   docker run -d --name easy-vdl -p 888:80 -p 8001:8001 \
     --memory=4g --shm-size=1g \
@@ -22,15 +22,26 @@ If the user does **not** yet have a running Easy-VDL server (requires an **x86_6
     -v $(pwd)/logs:/app/logs \
     -v $(pwd)/database:/app/database \
     -e EASY_VDL_PORT=80 -e PUID=1000 -e PGID=100 -e TZ=Asia/Shanghai \
+    -e HF_HOME=/app/database/huggingface \
     -e EASY_VDL_ADMIN_USERNAME=admin -e EASY_VDL_ADMIN_PASSWORD=admin123456 \
     --restart unless-stopped \
     easynashub/easy-vdl:latest
   ```
-- **First login**: Open `http://<SERVER_IP>:888` with `admin` / `admin123456` (change password promptly), then go to **Settings → API Token** to create a token for Step 2.
-- **Editions & Licensing (for AI Agents — do not mistake license errors for bugs)**:
+- **NVIDIA GPU** (requires `nvidia-container-toolkit`): replace `--device=/dev/dri:/dev/dri` above with `--gpus all`.
+- **Storage recommendation**: Mount `/app/database` and `/app/logs` on **SSD** (keeps PostgreSQL responsive and avoids waking HDDs); mount `/app/downloads` on a large HDD / NAS pool.
+- **Optional pre-activation env**: `-e SNIFFER_LICENSE_KEY=<LICENSE_KEY>` activates Pro/Lifetime features automatically on boot.
+- **Wait until ready (first boot takes ~30–60s)**:
+  ```bash
+  docker inspect -f '{{.State.Health.Status}}' easy-vdl   # wait for: healthy
+  curl -fsS http://<SERVER_IP>:888/api/system/health
+  ```
+- **First login**: Open `http://<SERVER_IP>:888` with `admin` / `admin123456` (change password promptly). You can either create a token in **Settings → API Token**, or let `evdl login --user ... --password ...` mint a revocable device token directly (Step 2).
+- **Editions & Licensing (3 tiers — do not mistake license errors for bugs)**:
   - **Free / Base**: All-platform link parsing & preview, single-link downloads, task history queries, local media pulls (`evdl pull`), API Token & `evdl` CLI/AI access.
-  - **Pro / Licensed** (activated without restart in WebUI **Settings → License**): Automated background scheduling (creator incremental subscriptions), continuous live stream monitoring & recording, AI real-time bilingual subtitles, and danmu highlight clipping.
-  - If a `subs` / `live` / highlight command returns a license-required error, inform the user to activate a license in WebUI **Settings → License** instead of retrying.
+  - **Pro (Licensed)**: Automated background scheduling (creator incremental subscriptions `subs`), standard live stream monitoring & recording (`live`), and backup/restore.
+  - **Lifetime (Permanent License)**: Danmu highlight clipping, `LIFETIME_ONLY_PLATFORMS` live platforms, and automatic YouTube Cookie refresh (`cookie.youtube_auto_update`).
+  - Activated without restart in WebUI **Settings → License** (or via `SNIFFER_LICENSE_KEY`). If any command returns HTTP 403 mentioning license or lifetime priority access, tell the user instead of retrying.
+- **WebUI-only features (not yet in `evdl` CLI)**: noVNC visual login / Cookie QR scanning, proxy configuration, license activation/query, AI highlight clipping & live bilingual subtitles, notification channels (WeCom / Telegram / Bark / ServerChan³), backup/restore, and one-click hotpatch upgrade.
 - **Compliance note**: Easy-VDL is a neutral self-hosted media archiving tool; advise users to use a secondary account when configuring site cookies.
 
 ## Step 1: Auto-Install (Zero-sudo, Cross-Platform)
@@ -47,16 +58,19 @@ Before running `evdl`, check whether it is installed (`command -v evdl || test -
   ```
 
 ## Step 2: Bind / Authenticate (One-Time Setup)
+Replace `888` with your actual mapped host port (default Docker Compose/Run uses `888`).
+
 - **Preferred (API Token from Easy-VDL WebUI → Settings → API Token)**:
   ```bash
-  evdl login --server http://<NAS_IP>:5858 --token <API_TOKEN>
+  evdl login --server http://<SERVER_IP>:888 --token <API_TOKEN> --json
   ```
-- **Alternative (Username + Password — automatically mints a dedicated revocable device API Token without storing the password)**:
+- **Non-interactive Username + Password (recommended for headless AI agents — automatically mints a revocable device API Token without storing the password)**:
   ```bash
-  evdl login --server http://<NAS_IP>:5858 --user <USERNAME>
+  evdl login --server http://<SERVER_IP>:888 --user <USERNAME> --password '<PASSWORD>' --json
   ```
-- **Non-interactive / Sandbox override**:
-  `EVDL_SERVER=http://<NAS_IP>:5858 EVDL_TOKEN=<API_TOKEN> evdl status --json`
+  (Omit `--password` only in an interactive terminal to prompt securely.)
+- **Stateless / Sandbox override**:
+  `EVDL_SERVER=http://<SERVER_IP>:888 EVDL_TOKEN=<API_TOKEN> evdl status --json`
 
 ## Step 3: Core Commands (Always pass `--json` for structured parsing)
 1. **Verify connection, identity & system health**:
