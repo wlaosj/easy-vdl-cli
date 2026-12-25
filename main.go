@@ -183,7 +183,7 @@ func printUsage() {
   nodes             管理多台 NAS 节点（list | use <name> | remove <name>）
   whoami            校验当前凭证身份、Token 名称与服务连通性
   status            查看 Easy-VDL 运行版本、健康度、活跃任务与显卡状态
-  parse <url>       无水印嗅探解析视频/图集元数据
+  parse <url>       解析视频/图集元数据与直链
   download <url>    提交全平台下载（自动识别分享文案，--watch 跟踪，--pull 下完拉回本机）
   pull <id>         从历史记录拉取视频/音频或图集 ZIP 到本机（支持 8 位短 ID）
   snapshot <id>     服务端原地高速抽帧（零下载整片，支持 --at / --count / --grid 分镜宫格）
