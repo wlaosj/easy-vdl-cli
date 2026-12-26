@@ -100,18 +100,38 @@ func (c *APIClient) doJSON(method, endpoint string, query url.Values, body any, 
 }
 
 func (c *APIClient) downloadFile(endpoint string, query url.Values, destPath string, showProgress bool) (int64, error) {
+	return c.streamToFile(http.MethodGet, endpoint, query, nil, destPath, showProgress)
+}
+
+func (c *APIClient) downloadFilePost(endpoint string, body any, destPath string, showProgress bool) (int64, error) {
+	return c.streamToFile(http.MethodPost, endpoint, nil, body, destPath, showProgress)
+}
+
+func (c *APIClient) streamToFile(method, endpoint string, query url.Values, body any, destPath string, showProgress bool) (int64, error) {
 	fullURL := c.Server + endpoint
 	if len(query) > 0 {
 		fullURL += "?" + query.Encode()
 	}
 
+	var reqBody io.Reader
+	if body != nil {
+		raw, err := json.Marshal(body)
+		if err != nil {
+			return 0, err
+		}
+		reqBody = bytes.NewReader(raw)
+	}
+
 	// No short timeout for large media downloads
 	client := &http.Client{Timeout: 0}
-	req, err := http.NewRequest(http.MethodGet, fullURL, nil)
+	req, err := http.NewRequest(method, fullURL, reqBody)
 	if err != nil {
 		return 0, err
 	}
 	req.Header.Set("User-Agent", "evdl-cli/"+cliVersion)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	c.applyAuthHeaders(req)
 
 	resp, err := client.Do(req)

@@ -39,9 +39,19 @@ If the user does **not** yet have a running Easy-VDL server (requires an **x86_6
 - **Editions & Licensing (3 tiers — do not mistake license errors for bugs)**:
   - **Free / Base**: Single-link parsing, preview & download for 5 core platforms (Douyin, Xiaohongshu, Bilibili, YouTube ≤4K, NetEase single tracks), task history queries, local media pulls (`evdl pull`), API Token & `evdl` CLI/AI access.
   - **Pro (Term License, 1 instance)**: Full-platform downloads (TikTok, Kuaishou, Instagram, X, NetEase playlists, galleries, ZIP archives, YouTube 8K, universal sniffer, 0-second fast delivery), automated background creator subscriptions (`subs`), standard live stream monitoring & recording (`live`), automatic YouTube Cookie refresh (`cookie.youtube_auto_update`), backup/restore, mobile app & 1-on-1 support.
-  - **Lifetime (Permanent License, 2 instances)**: Everything in Pro plus danmu highlight clipping, Telegram Bot 2GB media transfer (whitelist Chat IDs), and `pandatv` & `sooplive` live platforms (priority access).
+  - **Lifetime (Permanent License, 2 instances)**: Everything in Pro plus danmu highlight clipping (`evdl highlights`), Telegram Bot 2GB media transfer (whitelist Chat IDs), and `pandatv` & `sooplive` live platforms (priority access).
   - Activated without restart in WebUI **Settings → License** (or via `SNIFFER_LICENSE_KEY`). If any command returns HTTP 403 mentioning license or lifetime priority access, tell the user instead of retrying.
-- **WebUI-only features (not yet in `evdl` CLI)**: noVNC visual login / Cookie QR scanning, proxy configuration, license activation/query, AI highlight clipping & live bilingual subtitles, notification channels (WeCom / Telegram / Bark / ServerChan³), backup/restore, and one-click hotpatch upgrade.
+- **WebUI-only features (not yet in `evdl` CLI)**: noVNC visual login / Cookie QR scanning, proxy configuration, license activation/query, live bilingual subtitles, notification channels (WeCom / Telegram / Bark / ServerChan³), backup/restore, and one-click hotpatch upgrade.
+- **AI Highlight Clipping workflow (Lifetime)**:
+  ```bash
+  evdl highlights streamers --sort danmu --json
+  evdl highlights records "<anchor_name_or_sub_id>" --sort danmu --json
+  evdl highlights analyze <record_id> --type high_energy --strategy hybrid --max 5 --max-sec 35 --watch
+  evdl highlights segments <record_id> --json
+  evdl highlights pull <record_id> --top 3 --max-sec 35 --extract --out ~/Desktop --json
+  evdl highlights pull <record_id> --top 1 --max-sec 35 --burn --extract --out ~/Desktop --json
+  evdl highlights pull <record_id> --ids <seg_id> --range 930:960 --extract --out ~/Desktop --json
+  ```
 - **Compliance note**: Easy-VDL is a neutral self-hosted media archiving tool; advise users to use a secondary account when configuring site cookies.
 
 ## Step 1: Auto-Install (Zero-sudo, Cross-Platform)

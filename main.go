@@ -69,6 +69,8 @@ func main() {
 		err = cmdSubs(opts, rest)
 	case "live":
 		err = cmdLive(opts, rest)
+	case "highlights", "highlight", "hl":
+		err = cmdHighlights(opts, rest)
 	case "skill", "guide", "manual":
 		err = cmdSkill(opts, rest)
 	case "upgrade", "update":
@@ -191,6 +193,7 @@ func printUsage() {
   tasks             下载中心（list | get <id> | cancel <id> | retry <id> | delete <id> | pull <id>）
   subs              视频订阅（list | add | delete | config | check | sync | batch-download | batch-status | batch-cancel | retry | videos | download | pull）
   live              直播订阅与录播（status | list | add | delete | config | refresh | start | stop | records [delete] | pull [--danmu|--srt|--ass|--xml]）
+  highlights        AI 高光切片（streamers | records | analyze --watch | status | cancel | segments | export | pull）
   skill             输出内嵌的完整 AI Agent 使用手册（SKILL.md，离线可读）
   upgrade           检查并手动一键升级 CLI（--check 仅检查，绝不后台静默更新）
   version           显示 CLI 版本信息
